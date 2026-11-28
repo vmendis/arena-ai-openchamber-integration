@@ -7,8 +7,8 @@ question mid-turn and get an answer. Both sides see one thread, with one audit l
 > Status: **design phase — no code yet.** This repository holds the design, the
 > protocol, and the roadmap. See [`docs/`](docs/README.md) for the reading order.
 >
-> Repo: `github.com/vmendis/arena-ai-openchamber-integration` (renaming from
-> `aren-ai-…`; GitHub redirects the old name).
+> Repo: `github.com/vmendis/arena-ai-openchamber-integration` (renamed from
+> `aren-ai-…` on 2026-11-28; GitHub redirects the old name).
 > Project hub (roadmap, spikes, decisions): Notion → **Arena.ai Hub → Switchboard —
 > Project Hub**. Repo docs are canonical; Notion is the dashboard.
 

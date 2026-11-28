@@ -1,8 +1,8 @@
-# 11 — Test plan (for you, ~20 minutes total)
+# 11 — Test plan
 
-Each test is small, ordered by how much it changes the design, and says exactly what to
-paste back. Tests 1–2 decide whether the whole "Arena inside OpenChamber" plan survives.
-Everything after that is refinement.
+Six tests, **issued one per chat message** (rule below). Each says exactly what to paste
+back. T1 and T2 decide whether the whole "Arena inside OpenChamber" plan survives;
+everything after is refinement.
 
 Record results in the Notion **Spikes & Tests** database as they land, or just reply in
 chat — I'll transcribe.
@@ -124,24 +124,19 @@ were in?)
 
 ---
 
-## Not a test, but blocking: rename the repo
+## Rule for this project: one test per message
 
-I tried. `gh repo rename` and the REST `PATCH /repos/...` both return
-`403 Resource not accessible by integration` — the GitHub app attached to this session can
-read, push and open PRs, but not administer the repo.
+Tests are issued **one at a time**. The agent gives one test, waits for the result, then
+gives the next. No batched lists in chat, no "while you're in there also try…" — the point
+is a clean, scrollable history where each result sits next to the question that produced
+it. (This file can still list them all; the *chat* carries one.)
 
-**You:** repo → Settings → General → Repository name → `arena-ai-openchamber-integration` →
-Rename. (GitHub keeps a redirect from the old name, so no existing link breaks.)
-
-**Then tell me,** and I'll run `git remote set-url origin
-https://github.com/vmendis/arena-ai-openchamber-integration.git` and verify the push path.
-Docs are already written against the new name.
-
----
+**Rename: done.** Repo is `arena-ai-openchamber-integration` as of 2026-11-28, remote and
+push path verified (`110fea1` pushed after the switch).
 
 ## Order to run them in
 
 `T1 → T2 → T5 → T4 → T3 → T6`
 
 T1 and T2 are the go/no-go. T5 is free information that could still surprise us. T4, T3 and
-T6 are details we can absorb later, but cheap to collect while you're in there.
+T6 are details we can absorb later. One per message, in that order.

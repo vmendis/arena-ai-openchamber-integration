@@ -33,8 +33,10 @@ ADRs (short, immutable decision records) live in [`adr/`](adr/):
 - **Undecided / unknown:** whether Arena logs in and behaves inside an automated Chromium
   (tests T1/T2); whether Arena exposes any custom MCP or webhook (T5); whether the chat
   page survives a narrow pane (T1); whether UI automation of Arena is acceptable to you.
-- **Blocked on you:** rename the repo to `arena-ai-openchamber-integration` (the GitHub app
-  in this session has no admin scope).
+- **Owner action done:** repo renamed to `arena-ai-openchamber-integration` on
+  2026-11-28; remote, redirect and push path verified.
+- **Waiting on tests:** T1/T2 (Arena inside OC's Chromium) gate the build. Tests are run
+  **one per message** — see [11 — Test plan](11-test-plan.md).
 - **Not built:** everything. The first artifact is not the hub — it is test T1, which
   costs nothing and can invalidate the architecture.
 
