@@ -1,0 +1,50 @@
+# Docs — reading order
+
+Status: **design phase, no code.** Nothing here is implemented yet; the documents are
+the spec we're arguing about.
+
+## Read in this order
+
+| # | Doc | Read it if you want to… | Length |
+|---|---|---|---|
+| 01 | [Problem](01-problem.md) | understand why this is harder than "let the agents talk" | 5 min |
+| 02 | [Architecture](02-architecture.md) | see the components, where the hub lives, and the two open forks | 8 min |
+| 03 | [Protocol](03-protocol.md) | know exactly what crosses the wire, and who is allowed to speak | 10 min |
+| 04 | [Transports](04-transports.md) | compare the four carriers, including Arena ↔ Arena | 8 min |
+| 05 | [MCP](05-mcp.md) | understand the one shortcut that could delete half this design | 6 min |
+| 06 | [Safety](06-safety.md) | reason about autonomy, cost, injection, and what stops a runaway | 10 min |
+| 07 | [Roadmap](07-roadmap.md) | know what gets built first and which spikes gate it | 5 min |
+| 08 | [FAQ](08-faq.md) | get a plain answer without reading the rest | 5 min |
+
+ADRs (short, immutable decision records) live in [`adr/`](adr/):
+
+- [ADR-0001](adr/0001-hub-in-oc-extension.md) — the hub lives inside the OC extension
+- [ADR-0002](adr/0002-floor-invariant.md) — one floor holder per thread
+- [ADR-0003](adr/0003-arena-adapter-first.md) — browser extension as the Arena adapter
+
+## Status snapshot
+
+- **Decided:** both directions as peers; L2 default with L3 reachable; OC desktop on
+  the same machine; local MCP server for the OC-side tool; browser extension first.
+- **Undecided:** browser extension vs. embedded browser pane in OC desktop (or both);
+  whether Arena's UI automation is acceptable; whether Arena supports a custom remote
+  MCP connector (if it does, the design collapses into "write an MCP server").
+- **Not built:** everything. The first artifact is a read-only DOM spike, not the hub.
+
+## Working name
+
+**Switchboard.** The hub is a switchboard: it does not think, it connects, holds the
+line, and logs the call. Extension id will be `arena-bridge`, package
+`@aren-ai/switchboard`.
+
+## Vocabulary
+
+| Term | Meaning |
+|---|---|
+| **Thread** | One collaboration between one Arena chat and one OC session, identified by `thread` |
+| **Floor** | The right to speak/act on a thread; exactly one side holds it at a time |
+| **Envelope** | The JSON object both sides exchange; the only thing that crosses the bridge |
+| **Hub** | The broker: queue, ledger, floor state, policy, audit. Lives in the OC service |
+| **Adapter** | A per-side translation layer: DOM for Arena, extension API for OC |
+| **Hop** | One envelope crossing the bridge, in either direction |
+| **Protocol card** | The short instruction text that teaches an agent how to speak envelope |
