@@ -75,8 +75,18 @@ or rewrote to markdown in ways that mangle an envelope; the tunnel leaks a URL t
 answers questions about your work; and fetched content is an injection surface in the
 other direction.
 
-Verdict: a 20-minute spike to answer "does `fetch_page` reach an arbitrary host?" If yes,
-it's a useful fallback read channel; if no, delete the idea.
+**Tested 2026-11-28 — yes, it does.** From an agent session, `fetch_page` on a host outside
+the sandbox's allowlist (`example.com`) returned the page content. So the read leg is real,
+not hypothetical. What it is *not*:
+
+- It's a **platform tool**, not sandbox egress — plain `curl` from the sandbox is still
+  blocked, so this channel only exists for agents that have `fetch_page` in that
+  conversation.
+- **GET only.** OC can publish; Arena can read. Nothing can be POSTed back.
+- The page is **re-rendered to markdown**, so an envelope must survive being flattened
+  (put it in a fenced block, accept that formatting is approximate).
+
+Verdict: a real fallback read channel. Worth maybe 50 lines later; not worth building now.
 
 ## D — Sandbox bridge port
 

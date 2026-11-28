@@ -6,6 +6,9 @@ question mid-turn and get an answer. Both sides see one thread, with one audit l
 
 > Status: **design phase — no code yet.** This repository holds the design, the
 > protocol, and the roadmap. See [`docs/`](docs/README.md) for the reading order.
+>
+> Project hub (roadmap, spikes, decisions): Notion → **Arena.ai Hub → Switchboard —
+> Project Hub**. Repo docs are canonical; Notion is the dashboard.
 
 ---
 

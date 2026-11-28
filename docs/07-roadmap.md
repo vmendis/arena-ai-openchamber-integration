@@ -27,7 +27,7 @@ to learn late.
 | 6 | Does `waits` wake end-to-end with a 5-minute wait? | session resumes once, with the summary | S3.5 |
 | 7 | Does a local MCP server survive a 60 s blocked call inside an OC turn? | tool returns a value, turn continues | S3.5 |
 | 8 | Does Arena support a **custom remote MCP connector**? | yes/no, gathered from settings | **reorders everything** |
-| 9 | Does `fetch_page` reach an arbitrary public host? | yes/no | decides whether transport C exists |
+| 9 | Does `fetch_page` reach an arbitrary public host? | **answered yes** (2026-11-28, `example.com` fetched from an agent session) — GET only, platform tool not sandbox egress | transport C exists as a fallback read channel |
 
 Spike 8 is the cheapest and the most consequential. Do it first.
 
