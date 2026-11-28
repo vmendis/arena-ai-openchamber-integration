@@ -5,6 +5,19 @@ a *server* what it can do, then call those things as tools. Transport is either 
 local process) or HTTP. That's the whole concept: it is a standard way to give an agent
 new tools without teaching the agent anything about your plumbing.
 
+## Decision (2026-11-28)
+
+- **Direction 1 — build it.** The local MCP server is required for peer mode whatever the
+  transport is: OC agents need `arena_ask` as a real tool, not a panel they must be told to
+  look at.
+- **Direction 2 — downgraded to "only if it is already there".** It was attractive because
+  it deleted the most fragile part of the design (DOM automation). Since
+  [ADR-0004](adr/0004-arena-inside-oc.md), we *own the browser*, so DOM automation stopped
+  being the fragile part — it is `page.evaluate` in a Chromium we run. Building a public
+  endpoint and a tunnel to avoid cheap work would be a bad trade.
+- **Consequence:** test T5 in [11 — Test plan](11-test-plan.md) is still worth five minutes
+  (it might reveal something better), but nothing on the roadmap waits for it any more.
+
 For this project MCP appears **twice**, in opposite directions. They are unrelated and
 have completely different consequences.
 
@@ -18,7 +31,7 @@ OC supports MCP servers in `Settings → MCP`, type **local** (a command it runs
 ```
 Settings → MCP → local
   name:    arena-bridge
-  command: npx -y @aren-ai/switchboard mcp
+  command: npx -y @arena-ai/switchboard mcp
   scope:   personal
 ```
 

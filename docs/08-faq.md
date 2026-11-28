@@ -54,12 +54,14 @@ thing. The hub, the floor, the budgets, the ledger and the OC session plumbing s
 it requires that Arena supports custom remote MCP connectors, needs a public URL, and
 needs an auth story — three things the local design doesn't.
 
-## Which Arena adapter — Chrome extension or OC's built-in browser?
+## Which Arena adapter — browser add-on or Arena inside OC?
 
-That's [Fork 1](02-architecture.md#fork-1--where-the-arena-pane-lives). Short version:
-Chrome extension first (your real session, works today, swappable), embedded pane later if
-"one window" matters enough to pay for a second login and a lifecycle tie to OC. Same four
-functions either way.
+**Arena inside OC** — decided 2026-11-28, see [09](09-arena-inside-oc.md) and
+[ADR-0004](adr/0004-arena-inside-oc.md). OpenChamber lets an extension be the *browser
+provider*: we run a Chromium, answer the agent's twelve `browser.*` actions, and show it in
+the rail panel as a live picture with handoff. That means one window, our own login profile,
+and real automation instead of a content script. Firefox stays your browser for everything
+else. The add-on survives as the fallback if Arena refuses an automated Chromium.
 
 ## What did "cost has flipped sides" mean?
 

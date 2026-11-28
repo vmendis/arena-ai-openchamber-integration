@@ -1,7 +1,7 @@
 # ADR-0003 — Browser extension as the first Arena adapter
 
-- **Status:** accepted
-- **Date:** 2026-11-28
+- **Status:** superseded on 2026-11-28 by [ADR-0004](0004-arena-inside-oc.md) — kept for
+  the reasoning, not the order. The four-function adapter interface it defines still stands.
 - **Context:** We need something that can read an Arena chat and type into it. Two
   candidates: a Chrome/Edge extension on the real page, or arena.ai loaded inside OC
   desktop's built-in browser, driven through the extension API's `browser` role.

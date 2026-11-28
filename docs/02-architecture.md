@@ -57,38 +57,35 @@ existing Private Relay. Same protocol; see [ADR-0001](adr/0001-hub-in-oc-extensi
 These are the two things flagged as unresolved in discussion. Spelled out because they
 were not clear.
 
-### Fork 1 — where the Arena pane lives
+### Fork 1 — where the Arena pane lives  *(resolved 2026-11-28)*
 
-We need something that can *see* an Arena chat and *type* into it. Two ways:
+Something has to *see* an Arena chat and *type* into it. There were two candidates:
 
-**A. A browser extension (Chrome/Edge).**
-You keep using Arena in your normal browser with your normal session. The extension adds
-a small rail: thread state, pending cards, the bridge log. It also renders `oc` fences
-inside agent replies as buttons.
+**A. A browser extension** (was: Chrome/Edge, now would be Firefox): your real tabs, a side
+panel, a second app.
 
-- You see: your real tabs, unchanged, plus a side panel.
-- Pros: works with the session you already have; survives OC being restarted; can drive
-  several chats at once; the natural place for "type into a page".
-- Cons: a second app and a second icon; a permission prompt nobody enjoys; DOM changes
-  break it; you must be in the browser.
+**B. Arena inside OpenChamber's own browser**: a pane next to the chat, one window.
 
-**B. Arena embedded in OpenChamber's own desktop browser pane.**
-OC desktop ships a built-in browser and an extension can act as its *browser provider*.
-Put arena.ai in a pane beside the chat.
+Research (see [09 — Arena inside OC](09-arena-inside-oc.md)) found that OpenChamber does
+not merely *allow* B — it has a first-class contract for it:
 
-- You see: one window. Arena on the left, OC session and bridge panel on the right.
-- Pros: genuinely "integrated"; the whole loop is in one app; the adapter can be driven
-  from the OC side with far stronger targeting than a content script fighting React.
-- Cons: Arena needs a second login in that pane (its own cookie jar); you're automating a
-  page inside the app that is doing the automating, so a DOM breakage feels like OC
-  broke; the pane is tied to OC's lifecycle; `provides: ["browser"]` is a heavier
-  permission and a smaller ecosystem.
+- `provides: ["browser"]` lets an extension run the browser and answer the twelve
+  `browser.*` actions the agent tool uses. Default is "act on the tab the user sees";
+  `browser.open` opens a background tab and returns a `tabId`, so multiple Arena chats are
+  addressable.
+- `surface: true` shows that browser inside OC's rail panel as a live picture, replays the
+  user's pointer/keyboard into it, and arbitrates control ("Hand back to agent").
+- The panel is a **real Chromium view, not an iframe**, so a site that refuses embedding
+  still loads, and because *we* run the browser, automation is `page.evaluate` rather than
+  synthetic DOM events in someone else's page.
 
-**Recommendation:** build **A** first, behind a swappable `ArenaAdapter` interface
-(detect turn end / read thread / render card / inject + send / confirm receipt). Then
-add **B** as a second implementation of *the same four functions*. Doing both at once is
-how this project dies; doing neither is how it never ships. Decided in
-[ADR-0003](adr/0003-arena-adapter-first.md).
+**Decision: B.** One OC extension owns the pane, the browser, the hub and the automation.
+Firefox stops being a constraint entirely — it stays your browser for everything else. The
+Firefox add-on survives only as the fallback if Arena's login refuses an automated
+Chromium (tests T1/T2). Recorded in [ADR-0004](adr/0004-arena-inside-oc.md); ADR-0003 is
+superseded on ordering, not on reasoning.
+
+The four-function `ArenaAdapter` interface stays — it is now implemented over CDP.
 
 ### Fork 2 — cost has flipped sides
 

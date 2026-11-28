@@ -36,7 +36,16 @@ Slack is a better bus than Notion the moment you turn it on: real-time events, t
 and a natural place for a human to read the conversation. It needs a Socket Mode app token
 for the OC side (no public URL), which is more setup than Notion's one-click MCP.
 
-## B — Browser extension + local hub (the product)
+## B — Browser extension + local hub  *(demoted to fallback, 2026-11-28)*
+
+Was the product; now the fallback. The primary path is Arena inside OpenChamber's own
+browser, driven by an extension that is the browser provider — see
+[09 — Arena inside OC](09-arena-inside-oc.md). This section survives because the fallback
+is still the right answer if Arena refuses an automated Chromium (tests T1/T2), and because
+the four-function adapter interface it defines survives the change of implementation.
+
+If we do build it, it is a **Firefox WebExtension** (`browser.*`, MV3 event page rather than
+a service worker), not a Chrome port:
 
 - Content script on `arena.ai` reads the thread, finds `oc` fences, watches for the turn
   to finish, and renders cards.
@@ -122,19 +131,34 @@ Why it's a bad default:
 | No identity or memory | Neither chat knows it's in a conversation unless re-taught. Every attach costs a turn |
 | Two DOM adapters, both fragile | The failure mode is silent: a half-sent message looks like a slow agent |
 
-**Recommendation:** keep the star. A→B goes *through the hub* (`A → hub → B`), so it gets
-the floor invariant, the hop budget, dedup, the ledger, and one place to see what
-happened. And prefer two better-shaped alternatives:
+**Recommendation (revised 2026-11-28):** still keep the star — but the tab-race problem
+largely evaporates, because in the chosen architecture the hub *owns the browser*. Two Arena
+chats are two tabs with a `tabId`, in one Chromium, driven by one process. There is no
+cross-window messaging, no extension-to-extension handoff, and no "which tab is the user
+looking at" race: the hub addresses each tab directly.
 
-- **Arena ↔ OC ↔ Arena.** Chat A asks OC; OC asks chat B as a peer; OC synthesises. Two
-  cheap OC hops replace one expensive direct hop, and the floor invariant already works.
-- **Bus for anything asynchronous.** Notion/Slack carries chat-to-chat when tabs aren't
-  open; the extension only handles the interactive case.
+So `A → hub → B` is not a workaround, it is the normal path, and it keeps the floor
+invariant, the hop budget, dedup and the ledger.
 
-The one Arena↔Arena case worth building explicitly: **a single second opinion** — one
-question to a different model, one answer back, no conversation. That fits the envelope
-exactly (`intent: "review"`, `hops_left: 1`) and is worth ~30 lines in the adapter once
-the rest exists.
+**Your Master/Slave workflow is therefore first-class**, not a special case:
+
+```
+OC  <──>  hub  <──>  tab 1 · Arena Master
+                     tab 2 · Arena Slave
+```
+
+- Master delegates to the Slave when the envelope says `to: {kind: "arena", endpoint:
+  "slave"}`.
+- Master delegates to OC when it says `to: {kind: "oc", project: …}`.
+- The floor is per **thread**, and a Master↔Slave exchange is its own thread — OC is not
+  dragged into a conversation it has nothing to add to.
+- Slave can escalate to OC. The hub routes both, and the panel shows which thread is on
+  which tab.
+
+Two things do not change: every delivery into either Arena chat costs a **full Arena
+turn**, and the send still cannot be undone. A three-way workflow with two chatty peers
+will eat a plan limit faster than anything else in this design — hence `arena_turns_left`
+per thread, and batching on every leg.
 
 ## Choosing at runtime
 

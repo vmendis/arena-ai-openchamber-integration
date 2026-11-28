@@ -15,6 +15,8 @@ the spec we're arguing about.
 | 06 | [Safety](06-safety.md) | reason about autonomy, cost, injection, and what stops a runaway | 10 min |
 | 07 | [Roadmap](07-roadmap.md) | know what gets built first and which spikes gate it | 5 min |
 | 08 | [FAQ](08-faq.md) | get a plain answer without reading the rest | 5 min |
+| 09 | [Arena inside OC](09-arena-inside-oc.md) | understand the chosen architecture and its evidence | 8 min |
+| 11 | [Test plan](11-test-plan.md) | run the six tests that gate the build | 20 min, hands-on |
 
 ADRs (short, immutable decision records) live in [`adr/`](adr/):
 
@@ -24,18 +26,23 @@ ADRs (short, immutable decision records) live in [`adr/`](adr/):
 
 ## Status snapshot
 
-- **Decided:** both directions as peers; L2 default with L3 reachable; OC desktop on
-  the same machine; local MCP server for the OC-side tool; browser extension first.
-- **Undecided:** browser extension vs. embedded browser pane in OC desktop (or both);
-  whether Arena's UI automation is acceptable; whether Arena supports a custom remote
-  MCP connector (if it does, the design collapses into "write an MCP server").
-- **Not built:** everything. The first artifact is a read-only DOM spike, not the hub.
+- **Decided:** both directions as peers; one floor per thread; L2 default with L3 earned;
+  OC desktop on this machine; **Arena lives inside OpenChamber** (browser provider +
+  shared surface, ADR-0004); local MCP server for the OC-side tool; remote MCP downgraded
+  to opportunistic.
+- **Undecided / unknown:** whether Arena logs in and behaves inside an automated Chromium
+  (tests T1/T2); whether Arena exposes any custom MCP or webhook (T5); whether the chat
+  page survives a narrow pane (T1); whether UI automation of Arena is acceptable to you.
+- **Blocked on you:** rename the repo to `arena-ai-openchamber-integration` (the GitHub app
+  in this session has no admin scope).
+- **Not built:** everything. The first artifact is not the hub — it is test T1, which
+  costs nothing and can invalidate the architecture.
 
 ## Working name
 
 **Switchboard.** The hub is a switchboard: it does not think, it connects, holds the
 line, and logs the call. Extension id will be `arena-bridge`, package
-`@aren-ai/switchboard`.
+`@arena-ai/switchboard`.
 
 ## Vocabulary
 

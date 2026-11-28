@@ -7,6 +7,8 @@ question mid-turn and get an answer. Both sides see one thread, with one audit l
 > Status: **design phase — no code yet.** This repository holds the design, the
 > protocol, and the roadmap. See [`docs/`](docs/README.md) for the reading order.
 >
+> Repo: `github.com/vmendis/arena-ai-openchamber-integration` (renaming from
+> `aren-ai-…`; GitHub redirects the old name).
 > Project hub (roadmap, spikes, decisions): Notion → **Arena.ai Hub → Switchboard —
 > Project Hub**. Repo docs are canonical; Notion is the dashboard.
 
@@ -35,22 +37,16 @@ problem is the Arena side, where the only universal interface is the chat UI its
 ## The shape
 
 ```
-   ┌──────────────┐        ┌────────────────────────────────┐
-   │ Arena chat   │        │  OpenChamber                   │
-   │ (planner /   │        │   ┌──────────────────────────┐ │
-   │  reviewer)   │        │   │ bridge extension         │ │
-   └──────┬───────┘        │   │  panel  ← live thread    │ │
-          │ DOM            │   │  service ← the hub       │ │
-   ┌──────┴───────┐  ws    │   │   queue · ledger · floor │ │
-   │ browser ext  ├────────►   │   policy · audit log     │ │
-   │ (Arena       │        │   └────┬──────────┬──────────┘ │
-   │  adapter)    │◄────────┤        │ prompts  │ events   │
-   └──────┬───────┘        │   ┌────▼──────┐   │          │
-          │ tabs           │   │ OC session│◄──┘          │
-   ┌──────▼───────┐        │   │ per thread│              │
-   │ other Arena  │        │   └───────────┘              │
-   │ chats        │        └────────────────────────────────┘
-   └──────────────┘
+   ┌─────────────── OpenChamber (one window) ───────────────┐
+   │  bridge extension                                      │
+   │    hub: queue · floor · budget · policy · audit        │
+   │      │                                                 │
+   │      ├── OC session(s)                      (events)   │
+   │      ├── tab 1 · Arena Master   ← surface, visible     │
+   │      └── tab 2 · Arena Slave                (CDP)      │
+   │                                                        │
+   │  the Arena tab IS the pane: read, click, hand off      │
+   └────────────────────────────────────────────────────────┘
 ```
 
 One broker, adapters at the edges, star topology — not a mesh of chats.
@@ -66,7 +62,9 @@ One broker, adapters at the edges, star topology — not a mesh of chats.
 | Hub placement | Inside the OC extension's local service (`127.0.0.1`, desktop app) | [ADR-0001](docs/adr/0001-hub-in-oc-extension.md) |
 | Autonomy | L2 by default, L3 reachable through a per-thread trust ladder | [Safety](docs/06-safety.md) |
 | OC-side agent tool | Local MCP server first, OpenCode plugin later | [MCP](docs/05-mcp.md) |
-| Arena adapter | Browser extension first | [ADR-0003](docs/adr/0003-arena-adapter-first.md) |
+| Arena pane | **Inside OpenChamber**: extension = browser provider + shared surface (ADR-0004 supersedes ADR-0003) | [ADR-0004](docs/adr/0004-arena-inside-oc.md) |
+| Browser engine | Chromium we run (CDP); Firefox stays your daily browser | [09](docs/09-arena-inside-oc.md) |
+| Multi-endpoint | Arena Master + Arena Slave + OC sessions, all behind one hub | [04](docs/04-transports.md) |
 
 ---
 
@@ -83,6 +81,8 @@ One broker, adapters at the edges, star topology — not a mesh of chats.
 | [06 — Safety](docs/06-safety.md) | Autonomy levels, trust ladder, guardrails, failure modes |
 | [07 — Roadmap](docs/07-roadmap.md) | S0→S4, spike list, what "done" means |
 | [08 — FAQ](docs/08-faq.md) | Plain answers to the questions that keep coming up |
+| [09 — Arena inside OC](docs/09-arena-inside-oc.md) | The chosen architecture, and the OpenChamber evidence for it |
+| [11 — Test plan](docs/11-test-plan.md) | The six hands-on tests that gate the build |
 
 ---
 

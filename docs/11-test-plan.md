@@ -1,0 +1,147 @@
+# 11 — Test plan (for you, ~20 minutes total)
+
+Each test is small, ordered by how much it changes the design, and says exactly what to
+paste back. Tests 1–2 decide whether the whole "Arena inside OpenChamber" plan survives.
+Everything after that is refinement.
+
+Record results in the Notion **Spikes & Tests** database as they land, or just reply in
+chat — I'll transcribe.
+
+---
+
+## T1 — Does Arena even work inside OpenChamber's Browser Panel? (zero code, 5 min)
+
+**Why:** proves the premise. A real Chromium webview should not be blocked by
+`X-Frame-Options`, and the panel keeps its own profile — but Arena's login and bot posture
+are unknown to me. If this fails, we fall back to the Firefox add-on and none of the rest
+matters.
+
+**Do:**
+
+1. Open OpenChamber desktop. Header → the globe button → Browser Panel.
+2. Navigate to `https://arena.ai` and log in the way you normally do.
+3. Start (or reuse) any chat so a conversation with a composer is on screen.
+4. In an OC chat, ask: *"Use the browser tool to snapshot the page. Tell me the title, and
+   list the interactive elements you can see."*
+5. Also try: *"capture a screenshot of the page."*
+
+**Paste back:**
+
+- Did Arena load at all, and did login succeed? (Email/password, magic link, or Google SSO?)
+- What did `snapshot` return — page title plus a few element labels? Or an error?
+- Any Cloudflare / "browser not supported" / captcha wall?
+- Did the chat layout survive in a narrow panel?
+
+**Pass looks like:** Arena loads, you're logged in, `snapshot` returns the conversation text
+and a composer element.
+
+---
+
+## T2 — Can the agent *write* into an Arena chat? (zero code, 5 min)
+
+**Why:** this is the outbound leg of the whole bridge. If `browser.type` + `click` can put a
+message into a chat and get an answer, then the bridge is a plumbing exercise. If it can't,
+the protocol changes.
+
+**Do:**
+
+1. With the Arena chat in the panel, ask OC: *"Find the message composer in the browser
+   panel and type exactly: T2 probe — reply with the single word ACK. Then submit it."*
+2. Let it try. It may need one or two corrections from you.
+
+**Paste back:**
+
+- Did the text land in the composer? Did it send?
+- Did Arena answer?
+- Did OC need to invent selectors, or did `snapshot` give it something usable?
+- Anything about the composer that looked like it would be hard to automate (e.g. it eats
+  Enter, or the send button stays disabled).
+
+**Pass looks like:** the message appears in Arena as a normal user turn and a reply streams
+back, with no manual typing from you.
+
+---
+
+## T3 — Does a fenced `oc` block survive? (1 min)
+
+**Why:** the Arena-side "tool call" is syntax. If the chat mangles fences, the protocol
+needs a different carrier.
+
+**Do:**
+
+1. In Arena, ask any agent: *"Show me a JSON code block in a fenced code block, nothing
+   else."*
+2. Have OC snapshot the page (or just look at it).
+
+**Paste back:** does the raw text contain the fence and the JSON, or has it been
+re-rendered into a prettified widget that loses the source?
+
+---
+
+## T4 — Two Arena chats at once (Master + Slave) (3 min)
+
+**Why:** your workflow is OC ↔ Master ↔ Slave. I need to know whether two Arena chats can
+live side by side and stay separately addressable.
+
+**Do:**
+
+1. Open two Arena chats in the panel (two tabs, if the panel has them; otherwise two
+   windows, or re-open the same panel with a different chat).
+2. Ask OC: *"List the tabs you can see in the browser panel, with titles and URLs."*
+3. Ask it to snapshot only the second tab.
+
+**Paste back:** how many tabs it saw, whether titles/URLs came through, whether it could
+target one specifically.
+
+---
+
+## T5 — Arena's settings: is there any API surface at all? (3 min)
+
+**Why:** my call on MCP depends on this. A custom remote MCP connector would let Arena call
+OC natively; a generic webhook would at least be a channel. If neither exists, the answer is
+"local MCP for OC, browser for Arena" and we stop looking.
+
+**Do:** open Arena's settings / integrations / connectors page. Look for:
+
+- "Add MCP server", "Custom connector", "Remote MCP", "Developer", "API keys"
+- A webhook, HTTP request, or "HTTP" tool among the connectors
+- Anything that lets a tool call *out* to a URL
+
+**Paste back:** a screenshot or a plain list of what's there. This is the one place where
+your eyes beat my research.
+
+---
+
+## T6 — Does the panel keep the login? (2 min)
+
+**Why:** decides whether the provider's profile can hold a long-lived Arena session, or
+whether we should reuse the desktop app's panel profile instead.
+
+**Do:** quit OpenChamber completely, reopen it, open the Browser Panel, go back to arena.ai.
+
+**Paste back:** still logged in, or logged out? (Also: did the page remember which chat you
+were in?)
+
+---
+
+## Not a test, but blocking: rename the repo
+
+I tried. `gh repo rename` and the REST `PATCH /repos/...` both return
+`403 Resource not accessible by integration` — the GitHub app attached to this session can
+read, push and open PRs, but not administer the repo.
+
+**You:** repo → Settings → General → Repository name → `arena-ai-openchamber-integration` →
+Rename. (GitHub keeps a redirect from the old name, so no existing link breaks.)
+
+**Then tell me,** and I'll run `git remote set-url origin
+https://github.com/vmendis/arena-ai-openchamber-integration.git` and verify the push path.
+Docs are already written against the new name.
+
+---
+
+## Order to run them in
+
+`T1 → T2 → T5 → T4 → T3 → T6`
+
+T1 and T2 are the go/no-go. T5 is free information that could still surprise us. T4, T3 and
+T6 are details we can absorb later, but cheap to collect while you're in there.
