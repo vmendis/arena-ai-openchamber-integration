@@ -35,6 +35,36 @@ matters.
 **Pass looks like:** Arena loads, you're logged in, `snapshot` returns the conversation text
 and a composer element.
 
+**Result 2026-11-28 — partial pass, two new facts.**
+
+- Arena **loads**. Title came back `Arena | Benchmark & Compare the Best AI Models`. No
+  Cloudflare challenge, no "browser not supported", no captcha. The biggest risk in the
+  document is dead.
+- **Login is per OC chat.** Logging in on chat A does not log you in on chat B; the pane is
+  session-scoped, with its own cookie jar per chat session.
+- **The agent's own tab is a different profile again.** `browser.open` without a `tabId`
+  opens a *background* tab, and agent tabs use a separate profile unless "agent tabs use my
+  logins" is enabled — so `snapshot` saw the unauthenticated shell.
+- **Worse than unauthenticated:** `inspect` returned *OpenChamber's own chat DOM* (600 px,
+  the conversation text) while the tab's title was arena.ai's. Either the agent is reading
+  the panel's wrapper rather than the page, or the shell-only page confused it. Unresolved;
+  T1b settles it.
+
+---
+
+## T1b — Can the agent see the page *you* are logged into? (2 min)
+
+**Why:** two things are wrong at once — the agent's tab has no login, and it reported OC's
+own DOM as the page body. Everything about the built-in path depends on which of those is
+the real problem.
+
+**Do:** Settings → General → OpenChamber Tools → switch on the option that lets **agent tabs
+use your logins** (wording may differ slightly). Then, in the *same* OC chat where you are
+logged into Arena, ask the agent to open that chat's URL and snapshot it.
+
+**Pass looks like:** `snapshot` returns Arena's conversation — message text, the composer —
+not "Expand sidebar".
+
 ---
 
 ## T2 — Can the agent *write* into an Arena chat? (zero code, 5 min)
@@ -136,7 +166,7 @@ push path verified (`110fea1` pushed after the switch).
 
 ## Order to run them in
 
-`T1 → T2 → T5 → T4 → T3 → T6`
+`T1 → T1b → T2 → T5 → T4 → T3 → T6`
 
 T1 and T2 are the go/no-go. T5 is free information that could still surprise us. T4, T3 and
 T6 are details we can absorb later. One per message, in that order.

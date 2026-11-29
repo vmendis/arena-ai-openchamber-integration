@@ -171,3 +171,32 @@ zero code and tells us whether the premise survives contact with the real produc
   browser is a child of the hub. Simpler: no token to paste, no CORS, no `host_permissions`.
 - ADR-0001 (hub in the OC service) is unchanged and now even more obviously right.
 - ADR-0004 records this decision. ADR-0003 is superseded on ordering, not on reasoning.
+
+## First field result — T1, 2026-11-28
+
+Arena does load in the panel (title resolved, no bot wall, no "unsupported browser"). Two
+facts came out of the first run that change the *reason* for this architecture, even though
+they leave the conclusion intact.
+
+**1. The panel is scoped to an OC chat, not to the app.** Log in on chat A, open chat B, and
+you are logged out — each session gets its own cookie jar.
+
+That kills the built-in panel as the hub's browser. A hub that routes between Master and
+Slave can't live inside one chat's pane; the moment a second session needs the same Arena
+account, the login is gone. It also means every chat pays the login cost again.
+
+It does **not** touch the provider plan, and in fact sharpens it: the service process owns
+its Chromium, so the profile belongs to the bridge, not to whichever chat happens to be
+open. One login, all sessions, all tabs, survives restarts. The per-chat pane becomes what
+it should have been all along — the *viewer* for the surface, not the browser of record.
+
+**2. The agent's tab is a third profile.** `browser.open` opens a background tab in a
+profile without the user's logins unless *agent tabs use my logins* is switched on. So
+`snapshot` on the Arena URL returned an unauthenticated shell: an "Expand sidebar" button
+and a hidden file input, nothing else. Worth remembering as a general OC behaviour, not just
+an Arena one: **the agent does not automatically see what you see.**
+
+**Open question (T1b):** the agent reported the page *body* as OpenChamber's own chat UI
+while the tab title was Arena's. If that is what the built-in tool actually does, it cannot
+be trusted for automation at all and only the provider path is real. If it was a
+one-off from the empty shell, the built-in path stays usable as a stopgap.
