@@ -45,6 +45,14 @@ Only what the web app itself sends — paths, field names, enum values. No bundl
 /api/storage/generate-upload-url …
 ```
 
+> **Caveat added after the fact.** A later screenshot of OpenChamber's own window showed a
+> *Connectors* panel listing GitHub and Notion — so it is possible the gallery below belongs
+> to OpenChamber rather than to arena.ai. Both products have a connectors surface. Until the
+> sheet is seen with an address bar beside it, treat "Arena has connectors" as **unverified**,
+> and treat "OpenChamber has GitHub + Notion connectors" as **confirmed**. The design does not
+> depend on which is true: in either case the bus works, because we already read and write
+> GitHub and Notion ourselves.
+
 ### The connectors gallery (seen 2026-11-28)
 
 Arena's composer opens a **Connectors** sheet. Every entry is first-party OAuth — GitHub
