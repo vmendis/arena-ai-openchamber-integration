@@ -161,7 +161,18 @@ OC natively; a generic webhook would at least be a channel. If neither exists, t
 **Paste back:** a screenshot or a plain list of what's there. This is the one place where
 your eyes beat my research.
 
-**T6 result 2026-11-28 — a connectors gallery, first-party only.** The composer's
+---
+
+## T6 — Does Arena have a connectors menu? (1 min)
+
+**Why:** Arena has a `/api/connectors` endpoint with link tokens, and the settings sidebar
+showed nothing. If connectors exist, Arena can reach services we control *using Arena's own
+supported integrations* — a channel that needs no automation at all.
+
+**Do:** in an Arena chat, open the composer's attach / "+" / plug button, and also the
+account menu. Look for Connectors / Tools / Integrations / Apps.
+
+**Result 2026-11-28 — yes: a Connectors gallery, first-party only.** The composer's
 Connectors sheet lists GitHub (connected), Notion (connected), Drive, Docs, Sheets, Slides,
 Calendar, Gmail, Linear, Dropbox, Vercel, Supabase, WordPress, Figma — all OAuth, no custom
 server, no URL field. **This is the finding that matters**: Arena's agent can already reach
