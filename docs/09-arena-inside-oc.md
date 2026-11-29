@@ -154,9 +154,10 @@ zero code and tells us whether the premise survives contact with the real produc
 ## Fallbacks, in order
 
 1. **Our own provider + surface** (this document). Primary.
-2. **Built-in panel driven by the OC agent's own Web tool.** Zero code. Good enough to read
-   Arena and to poke it; too blunt to run a protocol on, because every action becomes an
-   agent decision.
+2. ~~**Built-in panel driven by the OC agent's own Web tool.**~~ **Struck out after T1b:**
+   the tool reads the app's own DOM instead of the page's, so it cannot see Arena at all,
+   and a `type` + `submit` through it risks writing into the OC chat. Only revisited if
+   OpenChamber fixes the read target.
 3. **Firefox add-on** (ADR-0003's plan). Only if you decide you want Arena *outside*
    OpenChamber after all, or if T1 fails on login.
 4. **Notion / Slack bus.** No browser at all. Slowest, most durable, and the only one that
@@ -196,7 +197,29 @@ profile without the user's logins unless *agent tabs use my logins* is switched 
 and a hidden file input, nothing else. Worth remembering as a general OC behaviour, not just
 an Arena one: **the agent does not automatically see what you see.**
 
-**Open question (T1b):** the agent reported the page *body* as OpenChamber's own chat UI
-while the tab title was Arena's. If that is what the built-in tool actually does, it cannot
-be trusted for automation at all and only the provider path is real. If it was a
-one-off from the empty shell, the built-in path stays usable as a stopgap.
+**3. T1b: the agent reads its own app, not the page — even logged in.** With *agent tabs use
+my logins* switched on, `snapshot` on the Arena URL returned **OpenChamber's own chat UI**:
+"Open sidebar", "Create pull request", "Open diff with 1,733 additions", "Remove
+image-1.png", "Send message", "Model (disabled)". Those are elements of the very
+conversation the agent was running in — while title and URL were Arena's. Same
+`maxScrollY: 0` shell as before.
+
+So the failure is not authentication and not Arena. The tool is reading a different
+document from the one whose tab it reports: title/URL come from the tab object, the DOM
+comes from somewhere else. That is a *correctness* bug from our point of view, and a
+dangerous one: a `type` + `submit` through this path could have posted the bridge's message
+into your OC chat instead of Arena. We are not building a protocol on it.
+
+Consequences:
+
+- **Fallback 2 (built-in panel as stopgap) is struck out** until OC fixes the read target.
+  Not "too blunt" — untrustworthy.
+- **The provider path is not merely nicer, it is the only one that gives us an unambiguous
+  page handle.** Our Playwright client has a `Page` object, not a guess.
+- New requirement for our own provider, learned the hard way: **never act without an
+  explicit `tabId`**, and echo the resolved title+URL back in the receipt so a mis-targeted
+  action is visible in the ledger rather than silent.
+
+**Also confirmed on the settings screen:** *Browser provider* is a real dropdown, currently
+showing only `OpenChamber Web` (greyed, because it is the only entry). The extension point
+we need is sitting in the UI waiting for a second provider to exist.

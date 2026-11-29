@@ -65,6 +65,18 @@ logged into Arena, ask the agent to open that chat's URL and snapshot it.
 **Pass looks like:** `snapshot` returns Arena's conversation — message text, the composer —
 not "Expand sidebar".
 
+**Result 2026-11-28 — fail, and worse than "no login".** With the toggle on, `snapshot` of
+the Arena URL returned **OC's own chat UI**: "Open sidebar", "Create pull request", "Open
+diff with 1,733 additions", "Remove image-1.png", "Send message", "Model (disabled)" — the
+elements of the conversation the agent was running in — while the tab's title and URL were
+Arena's. Reading target is wrong, not credentials.
+
+**Safe conclusion:** do not let an agent `type` + `submit` through the built-in tool. It may
+be typing into the OC chat.
+
+**Still unknown:** whether the visible-tab case differs from the background-tab case
+(→ T1c). Cheap, and it decides whether the built-in panel can ever serve as a stopgap.
+
 ---
 
 ## T2 — Can the agent *write* into an Arena chat? (zero code, 5 min)
@@ -166,7 +178,7 @@ push path verified (`110fea1` pushed after the switch).
 
 ## Order to run them in
 
-`T1 → T1b → T2 → T5 → T4 → T3 → T6`
+`T1 → T1b → T1c → T2 → T5 → T4 → T3 → T6`
 
 T1 and T2 are the go/no-go. T5 is free information that could still surprise us. T4, T3 and
 T6 are details we can absorb later. One per message, in that order.
