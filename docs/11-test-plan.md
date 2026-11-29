@@ -75,7 +75,16 @@ Arena's. Reading target is wrong, not credentials.
 be typing into the OC chat.
 
 **Still unknown:** whether the visible-tab case differs from the background-tab case
-(→ T1c). Cheap, and it decides whether the built-in panel can ever serve as a stopgap.
+(→ T1c).
+
+**T1c result 2026-11-28 — fail, same shape.** Panel navigated to Arena by hand, snapshot
+requested on the existing tab, no new tab: still OC's chat UI, this time quoting a line of
+the conversation as a "text field". Not a background-tab quirk. The built-in tool reads the
+host app's document, period.
+
+**Silver lining:** Arena logged in happily inside OC's *empty, isolated* Chromium profile,
+with no bot wall. A cold profile is what our provider will use, so this is the best possible
+evidence that our own Chromium will be accepted.
 
 ---
 
@@ -178,7 +187,7 @@ push path verified (`110fea1` pushed after the switch).
 
 ## Order to run them in
 
-`T1 → T1b → T1c → T2 → T5 → T4 → T3 → T6`
+`T1 → T1b → T1c → T5 → T2 (needs the provider) → T4 → T3 → T6`
 
 T1 and T2 are the go/no-go. T5 is free information that could still surprise us. T4, T3 and
 T6 are details we can absorb later. One per message, in that order.

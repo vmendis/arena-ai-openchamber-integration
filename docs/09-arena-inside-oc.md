@@ -220,6 +220,19 @@ Consequences:
   explicit `tabId`**, and echo the resolved title+URL back in the receipt so a mis-targeted
   action is visible in the ledger rather than silent.
 
+**4. T1c: same on a visible tab.** Navigating the panel to Arena ourselves and asking for a
+snapshot *without* opening anything returned OC's chat UI again — down to quoting a line of
+the conversation as a "text field", and listing "Create pull request", "Reload", "Remove
+image-1.png". So it is not a background-tab quirk. **In this build the built-in browser tool
+reads the host app's document, always.** Treat the panel as a viewer, never as an
+automation target.
+
+**What the same runs accidentally proved, and it is important:** Arena accepted a *fresh,
+isolated, empty* Chromium profile inside OC — a full login, a normal chat, no Cloudflare
+challenge, no bot wall, no "unsupported browser". The per-chat cookie jar is exactly the
+cold profile our provider would start from. That is the single strongest signal that a
+Playwright-owned Chromium will be let in.
+
 **Also confirmed on the settings screen:** *Browser provider* is a real dropdown, currently
 showing only `OpenChamber Web` (greyed, because it is the only entry). The extension point
 we need is sitting in the UI waiting for a second provider to exist.
