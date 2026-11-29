@@ -233,6 +233,13 @@ challenge, no bot wall, no "unsupported browser". The per-chat cookie jar is exa
 cold profile our provider would start from. That is the single strongest signal that a
 Playwright-owned Chromium will be let in.
 
-**Also confirmed on the settings screen:** *Browser provider* is a real dropdown, currently
+**5. A better channel may exist, and it is not the DOM.** Prior art (see
+[10](10-prior-art.md)) documents arena.ai's own chat endpoints and shows that Agent Mode is
+a typed SSE stream with explicit `finish` / `turn-complete` events. That means the adapter
+can *observe* the answer instead of scraping it — and the three unreliable spikes (fence
+survival, turn-end heuristics, post-send receipt) mostly collapse into "does the event
+arrive". The recommended shape is therefore **act through the real UI, observe the stream
+the page already receives**: the page keeps doing what it always does, and we get structure
+by watching rather than by asking. **Also confirmed on the settings screen:** *Browser provider* is a real dropdown, currently
 showing only `OpenChamber Web` (greyed, because it is the only entry). The extension point
 we need is sitting in the UI waiting for a second provider to exist.

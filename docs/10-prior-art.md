@@ -1,0 +1,96 @@
+# 10 — Prior art: `arena.ai-desktop`, and the shape of Arena's wire
+
+Someone has already built the thing we're circling, in Python: **`PlayzAe/arena.ai-desktop`**
+(MIT, ~25 stars, v1.7.0, Windows). It is not our competitor and not our dependency — but it
+is the single most useful document about Arena we have found, because it was written by
+people who had to make it work.
+
+> **First, a name collision.** `developers.arena.im` is a *different company*: live-blog
+> comments and a chat SDK. Nothing to do with arena.ai. Ignore it.
+
+## What it is
+
+A desktop client that embeds the real arena.ai page in a WebView2 window and adds local
+tooling around it:
+
+```
+pywebview window
+  └── single-page UI ──► local Flask API + SSE
+        ├── arena.ai "engine": a hidden WebView2 window, real account
+        ├── native Arena Agent protocol (agentic, resumable)
+        └── local tool loop + MCP connectors (client side)
+```
+
+Three modules matter to us:
+
+| Module | What it reveals |
+|---|---|
+| `arena/engine.py` | The design we independently arrived at: keep a real signed-in window, send from *that page*, and **show the window to the human** when Arena raises a visible check. "Nothing here solves, mints or fakes a challenge." |
+| `arena/contracts.py` | arena.ai's own endpoint paths, kept in one patchable file |
+| `arena/native_agent.py` | Agent Mode is Trigger.dev AI Chat behind Arena's proxy; the stream is a typed record sequence (`text-delta`, `tool-input-*`, `finish`, `trigger:turn-complete`) |
+
+## The endpoints it documents
+
+Only what the web app itself sends — paths, field names, enum values. No bundle symbols.
+
+```
+/nextjs-api/stream/create-chat        agent chat, new session
+/api/chat/trigger-session             session bootstrap
+/api/chat/trigger-token               PAT for the ai-proxy data plane
+/api/chat/{session_id}                read a session
+/ai-proxy                             the agent data plane (bearer)
+/nextjs-api/stream/create-evaluation  the compare/battle product
+/api/evaluation/{id}, /api/history/unified, /api/me
+/api/connectors, /api/connectors/status, /api/connectors/{slug}/link-token
+/api/storage/generate-upload-url …
+```
+
+Two things jump out:
+
+1. **`/api/connectors` plus `link-token`** — Arena has a connectors concept with link
+   tokens. The settings sidebar we looked at showed none, so it is either elsewhere (the
+   composer), gated, or new. Worth one look; if it accepts a URL/MCP server, direction 2 of
+   the MCP question reopens.
+2. **Agent Mode is an SSE stream of typed records**, not a DOM. `finish` and
+   `trigger:turn-complete` exist as explicit events. That is the thing we could never get
+   from a screenshot: a real turn-end signal instead of a heuristic.
+
+## The three ways to talk to Arena — and the one this changes
+
+| | How | Robustness | ToS posture |
+|---|---|---|---|
+| **1. Pixels** (our ADR-0004 plan) | Playwright clicks/types in the real composer, reads the DOM | Fragile: DOM churn, heuristic turn-end, streaming detection is guesswork | Most defensible: a browser doing browser things |
+| **2. Wire** (their plan) | `fetch` from inside the page against the same endpoints the page calls, mint the reCAPTCHA v3 token, parse SSE | Strong: structured events, explicit completion | Explicitly "programmatic access" — the thing §5(vi) names |
+| **3. Hybrid** | Act through the real UI; **observe** the stream the page already receives (CDP network events), or `GET /api/chat/{id}` after a UI-triggered send | Strong reading, defensible acting | Best available: we never issue our own agent request |
+
+**Recommendation: build 3, keep 1 as the fallback inside it.** The page does the acting, so
+reCAPTCHA and Cloudflare see what they always see. We get structure by observing, not by
+asking. If observation fails on some future build, we degrade to reading text out of the
+DOM — which is exactly option 1's code path, so it is not extra work, it is the floor.
+
+What this kills, cheaply: spikes 1, 2 and 4 in [07 — Roadmap](07-roadmap.md) all exist
+because we assumed we would have to infer "the turn ended" from pixels and timers. If we can
+observe `finish`, they collapse into "does the event arrive". Spike 3 (composer insert)
+stays, because insertion is still the part that acts.
+
+## The part that has nothing to do with engineering
+
+That repo's README argues at length that it is *not* violating Arena's Terms of Use, and the
+argument is worth reading carefully because it is also about us. §5(vi) forbids accessing
+the Services "through programmatic or automated means". Their defence is that the app merely
+*renders* the page in a browser, that every request goes through the same web interface, and
+that humans do all the checks and all the voting.
+
+Our bridge is one step further along that line than they are: it types into Arena on your
+behalf and reads the answers to feed another agent. That is not a bot scraping a leaderboard,
+but it is not "you, browsing" either. Recorded plainly in
+[06 — Safety](06-safety.md#terms-of-use); it is a choice for the owner of the account, not
+something to discover later.
+
+The three rules that follow, and that we should adopt regardless of which transport wins:
+
+- **Never solve, mint or fake a challenge.** If Arena shows one, stop and hand the window to
+  the human. (Their engine does exactly this.)
+- **Never touch voting, the leaderboard, or anything that affects ranking.**
+- **Stay under the same limits a human would hit** — the floor invariant and per-thread
+  `arena_turns` budget already do this, and now they are also a compliance feature.

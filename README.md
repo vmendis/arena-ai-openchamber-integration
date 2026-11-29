@@ -82,7 +82,8 @@ One broker, adapters at the edges, star topology — not a mesh of chats.
 | [07 — Roadmap](docs/07-roadmap.md) | S0→S4, spike list, what "done" means |
 | [08 — FAQ](docs/08-faq.md) | Plain answers to the questions that keep coming up |
 | [09 — Arena inside OC](docs/09-arena-inside-oc.md) | The chosen architecture, and the OpenChamber evidence for it |
-| [11 — Test plan](docs/11-test-plan.md) | The six hands-on tests that gate the build |
+| [10 — Prior art](docs/10-prior-art.md) | `arena.ai-desktop`, Arena's own wire, and the ToS question |
+| [11 — Test plan](docs/11-test-plan.md) | The hands-on tests that gate the build |
 
 ---
 

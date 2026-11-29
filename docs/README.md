@@ -16,7 +16,8 @@ the spec we're arguing about.
 | 07 | [Roadmap](07-roadmap.md) | know what gets built first and which spikes gate it | 5 min |
 | 08 | [FAQ](08-faq.md) | get a plain answer without reading the rest | 5 min |
 | 09 | [Arena inside OC](09-arena-inside-oc.md) | understand the chosen architecture and its evidence | 8 min |
-| 11 | [Test plan](11-test-plan.md) | run the six tests that gate the build | 20 min, hands-on |
+| 11 | [Test plan](11-test-plan.md) | run the tests that gate the build | hands-on |
+| 10 | [Prior art](10-prior-art.md) | arena.ai-desktop, Arena's wire, the ToS question, and the transport we should use | 6 min |
 
 ADRs (short, immutable decision records) live in [`adr/`](adr/):
 

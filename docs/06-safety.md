@@ -125,3 +125,24 @@ answerable in one `grep`.
 - Secrets, tokens, `.env` values, absolute paths.
 - Permission decisions, unless policy explicitly allows that class.
 - Anything that auto-merges, auto-pushes, or auto-deploys.
+
+## Terms of Use
+
+Arena's Terms of Use (help.arena.ai, updated February 2026) forbid accessing the Services
+"through programmatic or automated means" (§5(vi)), and separately forbid bot/crawler
+activity and leaderboard manipulation. Our bridge types into an Arena chat and reads the
+answers on the user's behalf. That is not scraping and not vote manipulation, but it is
+closer to "automated" than plain browsing, and the user — not this design — owns that
+decision.
+
+Read alongside [10 — Prior art](10-prior-art.md), which analyses a comparable third-party
+client and its defence. Three rules we adopt whatever transport wins:
+
+1. **Never solve, mint or fake a challenge.** A visible check stops the bridge, opens the
+   window and asks the human. No token minting, no v3 score farming.
+2. **Never touch voting, the leaderboard or anything that affects rankings.**
+3. **Stay inside human-shaped limits** — the floor invariant and `arena_turns` budget exist
+   for correctness and double as rate shaping.
+
+If Arena ever publishes a supported integration path (API, MCP, webhook), that path replaces
+all of this, and the browser becomes nothing more than a viewer.
