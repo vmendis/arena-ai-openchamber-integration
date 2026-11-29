@@ -160,6 +160,33 @@ turn**, and the send still cannot be undone. A three-way workflow with two chatt
 will eat a plan limit faster than anything else in this design — hence `arena_turns_left`
 per thread, and batching on every leg.
 
+## D — Shared document bus  *(promoted 2026-11-28)*
+
+Notion or Slack, written by both sides, read by both sides. Previously "the fallback for
+when no tab is open". It is now more than that, because Arena's own **Connectors** sheet
+offers Notion and GitHub — first-party, OAuth, supported by Arena, no automation of their UI
+at all:
+
+| Path | Arena reads | Arena writes | We read | We write |
+|---|---|---|---|---|
+| Notion connector | yes ("look up your documents") | unknown, likely read-only | yes (official API) | yes |
+| GitHub connector | yes (repos, issues, PRs) | likely yes — issues, PRs, commits | yes | yes |
+
+So the bus can be **an issue per thread, or a file per channel**, with Arena Master
+commenting through its GitHub connector and the hub writing with the same API. No pixels, no
+probing, no ToS argument — Arena is using the feature it shipped for this purpose.
+
+What it costs: latency is a *poll*, not an event (seconds to minutes depending on how often
+either side looks), every delivery is still a full Arena turn, and the protocol becomes
+"instructions in a fixed place" rather than an injected message. What it buys: the only
+channel here that is unambiguously allowed, plus an audit trail a human can read without
+opening anything.
+
+**This is now the recommended default for anything asynchronous — and the recommended
+transport for the L2 phase overall**, with the browser path used for the interactive case
+where a human is watching. It also degrades beautifully: if the browser dies, the bus is
+still there.
+
 ## Choosing at runtime
 
 The hub picks per envelope, not per install:

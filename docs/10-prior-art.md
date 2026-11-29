@@ -45,12 +45,24 @@ Only what the web app itself sends — paths, field names, enum values. No bundl
 /api/storage/generate-upload-url …
 ```
 
+### The connectors gallery (seen 2026-11-28)
+
+Arena's composer opens a **Connectors** sheet. Every entry is first-party OAuth — GitHub
+("work with repos, issues, and pull requests", connected), Notion ("look up your documents",
+connected), Drive, Docs, Sheets, Slides, Calendar, Gmail, Linear, Dropbox, Vercel, Supabase,
+WordPress, Figma. No "custom server", no URL field among them.
+
+That is a bigger deal than the endpoint list suggested: **Arena's agent can already read and
+act on services we control, through Arena's own supported integrations.** It turns the
+"bus" transport from a fallback into a live option, and it is the only channel in this whole
+design that Arena itself endorses.
+
 Two things jump out:
 
-1. **`/api/connectors` plus `link-token`** — Arena has a connectors concept with link
-   tokens. The settings sidebar we looked at showed none, so it is either elsewhere (the
-   composer), gated, or new. Worth one look; if it accepts a URL/MCP server, direction 2 of
-   the MCP question reopens.
+1. **`/api/connectors` plus `link-token`** — confirmed: it is the composer's Connectors
+   sheet, all first-party, no custom entry visible. Direction 2 of the MCP question stays
+   closed, but see the gallery section above: it does not need to reopen, because the
+   connectors already give Arena a way to reach *us*.
 2. **Agent Mode is an SSE stream of typed records**, not a DOM. `finish` and
    `trigger:turn-complete` exist as explicit events. That is the thing we could never get
    from a screenshot: a real turn-end signal instead of a heuristic.

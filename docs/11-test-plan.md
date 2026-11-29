@@ -161,7 +161,14 @@ OC natively; a generic webhook would at least be a channel. If neither exists, t
 **Paste back:** a screenshot or a plain list of what's there. This is the one place where
 your eyes beat my research.
 
-**Result 2026-11-28 — no API surface.** The settings sidebar contains: New Chat, Leaderboard,
+**T6 result 2026-11-28 — a connectors gallery, first-party only.** The composer's
+Connectors sheet lists GitHub (connected), Notion (connected), Drive, Docs, Sheets, Slides,
+Calendar, Gmail, Linear, Dropbox, Vercel, Supabase, WordPress, Figma — all OAuth, no custom
+server, no URL field. **This is the finding that matters**: Arena's agent can already reach
+Notion and GitHub through Arena's own supported integrations, so the shared-document bus is
+live today and needs no automation of Arena at all.
+
+**Result 2026-11-28 — no API surface (settings).** The settings sidebar contains: New Chat, Leaderboard,
 Search, Status, Report Bugs, Product Changelog, Help Center, Careers, FAQ. No integrations,
 no connectors, no MCP, no API keys, no webhooks. **Arena cannot call out to us**, so the
 browser is the only channel in that direction, and the local MCP server is for the OC side
