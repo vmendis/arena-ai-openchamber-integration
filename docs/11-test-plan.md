@@ -215,3 +215,18 @@ push path verified (`110fea1` pushed after the switch).
 
 T1 and T2 are the go/no-go. T5 is free information that could still surprise us. T4, T3 and
 T6 are details we can absorb later. One per message, in that order.
+
+---
+
+## T9 — Can Arena *write* through a connector? (documented action, not an imagined one)
+
+**Why:** the bus only works if Arena can put something where we can read it. Arena's GitHub
+connector is documented as repo → branch → commit → **pull request**, so that is the shape to
+test — not "comment on an issue", which is outside its action set.
+
+**Do:** in an Arena Agent Mode chat with the GitHub connector enabled, attach
+`vmendis/arena-ai-openchamber-integration`, then send:
+
+> Add a file called ARENA-ACK.md at the root containing the single line: ACK from Arena. Open a pull request for it.
+
+**Pass:** a PR appears in the repo. Nobody has to transcribe anything — the PR is the proof.

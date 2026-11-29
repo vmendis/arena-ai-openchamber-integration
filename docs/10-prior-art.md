@@ -45,13 +45,32 @@ Only what the web app itself sends — paths, field names, enum values. No bundl
 /api/storage/generate-upload-url …
 ```
 
-> **Caveat added after the fact.** A later screenshot of OpenChamber's own window showed a
-> *Connectors* panel listing GitHub and Notion — so it is possible the gallery below belongs
-> to OpenChamber rather than to arena.ai. Both products have a connectors surface. Until the
-> sheet is seen with an address bar beside it, treat "Arena has connectors" as **unverified**,
-> and treat "OpenChamber has GitHub + Notion connectors" as **confirmed**. The design does not
-> depend on which is true: in either case the bus works, because we already read and write
-> GitHub and Notion ourselves.
+### Arena's connectors — confirmed from Arena's own announcement
+
+Arena shipped **Connectors in Agent Mode** on 27 October 2026 (Arena's own post, plus press
+coverage). The gallery in the composer is Arena's, not OpenChamber's — OpenChamber happens to
+show a similar panel, which briefly muddied this.
+
+- Chosen **below the input box**, OAuth per service, **toggled on per turn**.
+- Free for logged-in users in Agent Mode; only the tools a task needs are loaded.
+- The action sets that matter to us, as documented:
+
+| Connector | Documented actions |
+|---|---|
+| **Notion** | **read *and write* pages and databases** |
+| **GitHub** | attach a repo + branch, read the code, make commits, open a **pull request**, review diffs |
+| Linear | find, create, update issues |
+| Gmail | search, read, draft, send |
+| Google Workspace | Calendar, Drive, Docs, Sheets, Slides |
+| Vercel / Supabase / Dropbox | deploy, database ops, files |
+
+**This settles the bus.** Arena Master can write into Notion, and can commit to a branch and
+open a PR. Both are things we already read with our own credentials. No automation, no
+pixels, no reCAPTCHA — the integration is the product feature.
+
+Note the shape: GitHub is *repo → branch → commit → PR*, not "call the API". An arbitrary
+`comment on issue #1` is outside that action set, which is the most likely reason a first
+write test produced nothing. Test the documented actions, not imagined ones.
 
 ### The connectors gallery (seen 2026-11-28)
 
@@ -65,7 +84,7 @@ act on services we control, through Arena's own supported integrations.** It tur
 "bus" transport from a fallback into a live option, and it is the only channel in this whole
 design that Arena itself endorses.
 
-Two things jump out:
+Two things jump out (both now confirmed — see below):
 
 1. **`/api/connectors` plus `link-token`** — confirmed: it is the composer's Connectors
    sheet, all first-party, no custom entry visible. Direction 2 of the MCP question stays
