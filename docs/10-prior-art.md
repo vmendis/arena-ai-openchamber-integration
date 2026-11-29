@@ -133,3 +133,29 @@ The three rules that follow, and that we should adopt regardless of which transp
 - **Never touch voting, the leaderboard, or anything that affects ranking.**
 - **Stay under the same limits a human would hit** — the floor invariant and per-thread
   `arena_turns` budget already do this, and now they are also a compliance feature.
+
+## The bus is not a hypothesis — it is what this project already runs on
+
+Everything above describes a channel "we might build". A closer look at the workspace says we
+are already standing on it. The session that produced this document is an **Arena Agent Mode
+chat with the GitHub and Notion connectors attached**: it has been committing to a branch,
+pushing, opening an issue and writing Notion pages all evening, and the human reads all of it
+without a terminal.
+
+That is the bus, in production, one participant deep. Nothing about it needed a browser, a
+protocol, or a bot: an Arena agent read a repository and a Notion space, and wrote back into
+both, using Arena's own per-turn connector toggles.
+
+So the remaining work is **not transport, it is coordination**:
+
+- a place to look (a file, an issue, a Notion page) — choose one, keep it boring;
+- a convention for what a message looks like there (the envelope in
+  [03 — Protocol](03-protocol.md), unchanged);
+- something that *polls* and relays, so neither agent has to be re-prompted by hand — this is
+  the only piece that does not exist yet, and it is a few hundred lines, not an extension;
+- the floor, budgets and ledger — because two chatty agents sharing a repo will otherwise
+  overwrite each other and burn turns.
+
+The browser path in [09](09-arena-inside-oc.md) does not disappear; it answers a different
+question — "how does a human watch and intervene in real time" — and stops being the way the
+bridge *works*.
