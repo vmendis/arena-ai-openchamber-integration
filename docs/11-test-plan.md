@@ -161,6 +161,12 @@ OC natively; a generic webhook would at least be a channel. If neither exists, t
 **Paste back:** a screenshot or a plain list of what's there. This is the one place where
 your eyes beat my research.
 
+**Result 2026-11-28 — no API surface.** The settings sidebar contains: New Chat, Leaderboard,
+Search, Status, Report Bugs, Product Changelog, Help Center, Careers, FAQ. No integrations,
+no connectors, no MCP, no API keys, no webhooks. **Arena cannot call out to us**, so the
+browser is the only channel in that direction, and the local MCP server is for the OC side
+only. (If a per-account settings page exists behind the logo, it is not in this sidebar.)
+
 ---
 
 ## T6 — Does the panel keep the login? (2 min)

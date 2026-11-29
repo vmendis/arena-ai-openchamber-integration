@@ -15,8 +15,10 @@ new tools without teaching the agent anything about your plumbing.
   [ADR-0004](adr/0004-arena-inside-oc.md), we *own the browser*, so DOM automation stopped
   being the fragile part — it is `page.evaluate` in a Chromium we run. Building a public
   endpoint and a tunnel to avoid cheap work would be a bad trade.
-- **Consequence:** test T5 in [11 — Test plan](11-test-plan.md) is still worth five minutes
-  (it might reveal something better), but nothing on the roadmap waits for it any more.
+- **Consequence:** test T5 was run on 2026-11-28 — Arena's settings sidebar offers New Chat,
+  Leaderboard, Search, Status, Report Bugs, Product Changelog, Help Center, Careers, FAQ and
+  nothing else. No connectors, no MCP, no API keys, no webhooks. **Direction 2 is closed**, not
+  postponed: Arena cannot call us, so the browser is the only channel in that direction.
 
 For this project MCP appears **twice**, in opposite directions. They are unrelated and
 have completely different consequences.

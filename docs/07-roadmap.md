@@ -26,10 +26,14 @@ to learn late.
 | 5 | Can a service `sessions.start` + `sessions.send` and read the reply via `sessionEvents` without racing `turn-finished`? | reply captured exactly once, no duplicates on redelivery | S3 |
 | 6 | Does `waits` wake end-to-end with a 5-minute wait? | session resumes once, with the summary | S3.5 |
 | 7 | Does a local MCP server survive a 60 s blocked call inside an OC turn? | tool returns a value, turn continues | S3.5 |
-| 8 | Does Arena support a **custom remote MCP connector**? | yes/no, gathered from settings | **reorders everything** |
+| 8 | Does Arena support a **custom remote MCP connector**? | **answered no** (2026-11-28, settings sidebar: New Chat, Leaderboard, Search, Status, Report Bugs, Changelog, Help, Careers, FAQ — no integrations, connectors, API keys or webhooks) | remote-MCP plan dropped; browser automation is the only channel |
 | 9 | Does `fetch_page` reach an arbitrary public host? | **answered yes** (2026-11-28, `example.com` fetched from an agent session) — GET only, platform tool not sandbox egress | transport C exists as a fallback read channel |
 
-Spike 8 is the cheapest and the most consequential. Do it first.
+Spike 8 is answered, so spikes 1–4 are now the critical path — and they moved: they used to be
+questions about a content script in the user's browser, and they are now `page.evaluate` calls
+in a Chromium we own (see [09](09-arena-inside-oc.md)). Spikes 3 and 4 — composer insert and
+receipt — are the first thing the provider spike should prove, because they are the two steps
+that cannot be undone if they go wrong.
 
 ## What each step teaches
 
