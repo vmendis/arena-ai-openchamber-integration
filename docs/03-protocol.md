@@ -166,3 +166,23 @@ Consequences to accept:
 - The instruction must survive streaming and re-rendering intact. Spike S1 proves this.
 - If the fence is mangled, the adapter falls back to "clipboard + human paste", and the
   panel says so loudly.
+
+## Failure taxonomy
+
+Borrowed from a review of a comparable bridge, and adopted because every item is a way a
+bridge silently lies to its caller. Each must produce a **distinct, machine-readable** error
+or receipt — never a quietly fresh conversation.
+
+| Situation | Required behaviour |
+|---|---|
+| Session binding | The bound endpoint/session id appears in every response, not just the first |
+| Concurrent request on one bound session | Refuse with `busy`, keep the floor |
+| Upstream logged out / expired | `auth_lost`; stop; ask the human; never retry with fresh state |
+| Upstream page changed or interstitial | `upstream_changed` with a screenshot reference; fail closed |
+| Request needs a tool the bridge cannot support | `unsupported_tool`; do not improvise |
+| Client retry after timeout | Idempotency key; return the original receipt, do not re-send |
+| Anything ambiguous | `blocked`, with what a human must do |
+
+Two rules on top: the bridge **fails closed** (an unknown state is never treated as success),
+and the upstream dependency is documented as an **operational constraint** — if Arena's
+behaviour or terms change, the bridge says so plainly instead of degrading into wrong answers.

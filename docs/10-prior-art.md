@@ -159,3 +159,62 @@ So the remaining work is **not transport, it is coordination**:
 The browser path in [09](09-arena-inside-oc.md) does not disappear; it answers a different
 question — "how does a human watch and intervene in real time" — and stops being the way the
 bridge *works*.
+
+## Prior art #2: `arena-local-bridge` — the OC→Arena half, already built
+
+Gandhara2077/arena-local-bridge (MIT, Node 20+, cross-platform, ~53 stars, active). It drives
+**Arena Agent Mode** with Playwright and exposes a local **OpenAI-compatible** API:
+
+```
+GET  /health, /ready            account readiness
+GET  /v1/models                 local model list
+POST /v1/chat/completions       OpenAI-compatible chat
+GET  /                          local operations UI
+```
+
+Default `127.0.0.1:20140`, bearer key, and — the part that matters — **explicit session
+binding**: `x-codex-session-id: agent-01` keeps client conversation A attached to Arena
+session A rather than silently switching underneath. Also: account pool, batch harvesting,
+model identification, archival, and an optional local MCP tunnel so the Arena agent can touch
+a local workspace.
+
+Read against our design, it is not a competitor, it is **the outbound half**:
+
+| Our need | Covered? |
+|---|---|
+| OC asks Arena Master | yes — plain HTTP, and OpenChamber already speaks OpenAI-compatible providers |
+| Master ≠ Slave | yes — two session ids, explicit binding |
+| Arena asks OC | **no** — a model endpoint is request/response; Arena cannot initiate |
+| Receipts, floor, budgets | no — that stays ours |
+
+Two caveats to hold onto. It logs in with your **email and password** (stored locally) rather
+than a browser session you control, and it automates Arena through a real browser — the same
+Terms-of-Use question as everything else here, plus an early-stage dependency on undocumented
+runtime behaviour, as its own README says.
+
+Its discussion thread carries one review comment that is worth more than most design documents,
+because it lists precisely how a bridge like this fails: session binding must be **visible in
+every response**; test a normal continuation, a **concurrent request on the same bound
+session**, an **expired or logged-out upstream**, a **page change or interstitial**, a **tool
+request the bridge cannot support**, and a **client retry after a timeout** — and each must
+produce a *distinct, machine-readable* error or receipt rather than silently starting a fresh
+conversation. Ours adopts that list verbatim; it is in
+[03 — Protocol](03-protocol.md#failure-taxonomy).
+
+### What the two prior-art projects change, together
+
+- `arena.ai-desktop` says: a hidden signed-in browser is a workable engine, and Agent Mode is
+  an event stream.
+- `arena-local-bridge` says: that engine can be presented as an OpenAI-compatible endpoint
+  with explicit session binding, and people already use it that way.
+- Arena's own connectors say: Arena can write where we can read, without any of the above.
+
+So the design splits cleanly, and each half now has a cheapest implementation:
+
+**Outbound (OC → Arena):** call a local bridge — theirs, or our own 200 lines around the same
+idea. No MCP server needed for the first version.
+**Inbound (Arena → OC):** Arena writes to Notion or opens a PR; we poll. No browser needed.
+**Watching:** the OpenChamber pane, later, for humans.
+
+That is dramatically less to build than the provider-extension plan, and it fails soft: if the
+browser half breaks, the connector half still carries messages.
